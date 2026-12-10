@@ -2,6 +2,8 @@
 
 Site oficial da Alquimia do Bonsai / Bonsai Alchemy, criado para apresentar a marca, vender bonsai pelo WhatsApp, divulgar a escola, cursos, mentorias e o livro "Cuide da Sua Alma - Licoes do Bonsai".
 
+[Contexto de manutenção e estado do projeto](CONTEXTO.md)
+
 ## O que o site faz
 
 - Apresenta a historia e o proposito da Alquimia do Bonsai.
