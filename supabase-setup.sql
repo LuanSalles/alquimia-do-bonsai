@@ -99,7 +99,7 @@ create or replace function public.is_admin()
 returns boolean
 language sql
 stable
-security definer
+security invoker
 set search_path = public
 as $$
   select exists (
@@ -120,21 +120,29 @@ grant insert, update, delete on public.catalog_items to authenticated;
 grant select on public.youtube_videos to anon, authenticated;
 grant insert, update, delete on public.youtube_videos to authenticated;
 grant select on public.admin_profiles to authenticated;
-grant execute on function public.is_admin() to anon, authenticated;
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
 
 drop policy if exists "admin profiles read own admin status" on public.admin_profiles;
 create policy "admin profiles read own admin status"
 on public.admin_profiles
 for select
 to authenticated
-using (user_id = auth.uid());
+using (user_id = (select auth.uid()));
 
 drop policy if exists "catalog public read active" on public.catalog_items;
 create policy "catalog public read active"
 on public.catalog_items
 for select
-to anon, authenticated
-using (active = true or public.is_admin());
+to anon
+using (active = true);
+
+drop policy if exists "catalog authenticated read active or admin" on public.catalog_items;
+create policy "catalog authenticated read active or admin"
+on public.catalog_items
+for select
+to authenticated
+using (active = true or (select public.is_admin()));
 
 drop policy if exists "catalog admin insert" on public.catalog_items;
 create policy "catalog admin insert"
@@ -162,8 +170,19 @@ drop policy if exists "youtube public read active" on public.youtube_videos;
 create policy "youtube public read active"
 on public.youtube_videos
 for select
-to anon, authenticated
-using (active = true or public.is_admin());
+to anon
+using (active = true);
+
+drop policy if exists "youtube authenticated read active or admin" on public.youtube_videos;
+create policy "youtube authenticated read active or admin"
+on public.youtube_videos
+for select
+to authenticated
+using (active = true or (select public.is_admin()));
+
+drop policy if exists "Admins can delete youtube videos" on public.youtube_videos;
+drop policy if exists "Admins can insert youtube videos" on public.youtube_videos;
+drop policy if exists "Admins can update youtube videos" on public.youtube_videos;
 
 drop policy if exists "youtube admin insert" on public.youtube_videos;
 create policy "youtube admin insert"
@@ -237,3 +256,10 @@ using (bucket_id = 'catalog-images' and public.is_admin());
 -- from auth.users
 -- where lower(email) = lower('EMAIL_DA_SUA_MAE_AQUI')
 -- on conflict (user_id) do update set email = excluded.email, role = 'admin';
+
+-- Supabase event trigger function is not a public RPC.
+do $$ begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    execute 'revoke execute on function public.rls_auto_enable() from public, anon, authenticated';
+  end if;
+end $$;

@@ -1,0 +1,3 @@
+## Sincronização das permissões
+
+Em 31/12/2026 foram aplicadas duas migrações ao Supabase: otimização de política de perfis e eliminação de políticas de vídeos duplicadas; separação da leitura pública e autenticada, função is_admin com SECURITY INVOKER e revogação de execução pública de rls_auto_enable. A consulta de advisors confirmou que restou apenas o alerta de proteção contra senhas vazadas. Teste de login e edição em navegador ainda pendente. Não reexecute scripts antigos sem revisão. O alerta de senha deve ser tratado no painel Auth, conforme disponibilidade do plano.
