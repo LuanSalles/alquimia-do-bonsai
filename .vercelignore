@@ -1,0 +1,5 @@
+# Excluir scripts SQL e documentacao da raiz do deploy estatico.
+/*.sql
+/*.md
+/.gitignore
+/dist/
